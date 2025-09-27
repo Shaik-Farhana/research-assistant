@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="description" content="AI-powered research assistant for IEEE/ArXiv papers" />
+    <title>Research Assistant - Gemini AI</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+        background-color: #f5f5f5;
+        line-height: 1.6;
+        color: #333;
+        padding: 20px;
+      }
+      
+      .container {
+        max-width: 800px;
+        margin: 0 auto;
+        background: white;
+        padding: 30px;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      }
+      
+      .input-section {
+        margin-bottom: 30px;
+      }
+      
+      textarea {
+        width: 100%;
+        height: 200px;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-family: inherit;
+        resize: vertical;
+      }
+      
+      .format-buttons {
+        margin: 15px 0;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      
+      button {
+        padding: 8px 16px;
+        background: #3498db;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+      }
+      
+      button:hover {
+        background: #2980b9;
+      }
+      
+      .output-section {
+        border-top: 2px solid #eee;
+        padding-top: 20px;
+      }
+      
+      .formatted-content h1 {
+        color: #2c3e50;
+        border-bottom: 3px solid #3498db;
+        padding-bottom: 10px;
+        margin-bottom: 25px;
+      }
+      
+      .formatted-content h2 {
+        color: #34495e;
+        margin-top: 30px;
+        margin-bottom: 15px;
+      }
+      
+      .formatted-content h3 {
+        color: #5a6c7d;
+        margin-top: 25px;
+        margin-bottom: 12px;
+      }
+      
+      .formatted-content p {
+        margin-bottom: 15px;
+        text-align: justify;
+      }
+      
+      .formatted-content strong {
+        color: #2c3e50;
+        font-weight: 600;
+      }
+      
+      .formatted-content ul, .formatted-content ol {
+        margin: 15px 0;
+        padding-left: 25px;
+      }
+      
+      .formatted-content li {
+        margin-bottom: 8px;
+      }
+      
+      .formatted-content .highlight {
+        background-color: #f8f9fa;
+        padding: 15px;
+        border-left: 4px solid #3498db;
+        margin: 20px 0;
+      }
+      
+      .formatted-content .citation {
+        background-color: #e8f4f8;
+        padding: 10px;
+        border-radius: 4px;
+        margin: 10px 0;
+        font-style: italic;
+      }
+      
+      .formatted-content .definition {
+        background-color: #fff3cd;
+        padding: 15px;
+        border: 1px solid #ffeaa7;
+        border-radius: 4px;
+        margin: 15px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <div id="root">
+      <div class="container">
+        <h1>Research Text Formatter</h1>
+        
+        <div class="input-section">
+          <textarea id="inputText" placeholder="Paste your research text here..."></textarea>
+          
+          <div class="format-buttons">
+            <button onclick="formatText()">Auto Format</button>
+            <button onclick="formatHeaders()">Format Headers</button>
+            <button onclick="formatLists()">Format Lists</button>
+            <button onclick="highlightTerms()">Highlight Key Terms</button>
+            <button onclick="formatCitations()">Format Citations</button>
+            <button onclick="clearOutput()">Clear</button>
+          </div>
+        </div>
+        
+        <div class="output-section">
+          <h2>Formatted Output:</h2>
+          <div id="formattedOutput" class="formatted-content"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      class TextFormatter {
+        constructor() {
+          this.keyTerms = [
+            'attention mechanism', 'multi-head self-attention', 'encoder', 'decoder',
+            'feed-forward network', 'residual connections', 'layer normalization',
+            'transformer', 'neural network', 'RNN', 'CNN', 'NLP', 'BERT', 'GPT'
+          ];
+        }
+
+        formatText() {
+          const input = document.getElementById('inputText').value;
+          if (!input.trim()) return;
+
+          let formatted = this.processText(input);
+          formatted = this.formatHeaders(formatted);
+          formatted = this.formatLists(formatted);
+          formatted = this.formatParagraphs(formatted);
+          formatted = this.highlightKeyTerms(formatted);
+          formatted = this.formatCitations(formatted);
+
+          document.getElementById('formattedOutput').innerHTML = formatted;
+        }
+
+        processText(text) {
+          // Clean up extra whitespace
+          text = text.replace(/\s+/g, ' ').trim();
+          
+          // Split into sections based on numbered headers
+          text = text.replace(/(\*\*\d+\.\s*[^*]+\*\*)/g, '\n\n<h1>$1</h1>\n\n');
+          
+          // Handle bold text
+          text = text.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+          
+          return text;
+        }
+
+        formatHeaders(text) {
+          // Format numbered sections as H1
+          text = text.replace(/^(\d+\.\s*[A-Z][^.\n]*)/gm, '<h1>$1</h1>');
+          
+          // Format subsections with asterisks as H2
+          text = text.replace(/^\*\s*([A-Z][^:\n]*:?)/gm, '<h2>$1</h2>');
+          
+          // Format definition terms as H3
+          text = text.replace(/^([A-Z][A-Za-z\s]+):/gm, '<h3>$1:</h3>');
+          
+          return text;
+        }
+
+        formatLists(text) {
+          // Convert bullet points to HTML lists
+          const lines = text.split('\n');
+          let inList = false;
+          let result = [];
+          
+          for (let line of lines) {
+            const trimmed = line.trim();
+            
+            if (trimmed.match(/^[\*\-•]\s+/)) {
+              if (!inList) {
+                result.push('<ul>');
+                inList = true;
+              }
+              const content = trimmed.replace(/^[\*\-•]\s+/, '');
+              result.push(`<li>${content}</li>`);
+            } else {
+              if (inList) {
+                result.push('</ul>');
+                inList = false;
+              }
+              if (trimmed) {
+                result.push(line);
+              }
+            }
+          }
+          
+          if (inList) {
+            result.push('</ul>');
+          }
+          
+          return result.join('\n');
+        }
+
+        formatParagraphs(text) {
+          // Wrap text blocks in paragraphs
+          const sections = text.split(/\n\s*\n/);
+          return sections.map(section => {
+            const trimmed = section.trim();
+            if (!trimmed) return '';
+            
+            // Skip if already has HTML tags
+            if (trimmed.match(/^<[h123ul]/i)) return trimmed;
+            
+            // Check for special formatting
+            if (trimmed.includes('At their core') || trimmed.includes('core concept')) {
+              return `<div class="highlight"><p>${trimmed}</p></div>`;
+            }
+            
+            if (trimmed.match(/^\([^)]+\)/)) {
+              return `<div class="citation">${trimmed}</div>`;
+            }
+            
+            return `<p>${trimmed}</p>`;
+          }).join('\n\n');
+        }
+
+        highlightKeyTerms(text) {
+          this.keyTerms.forEach(term => {
+            const regex = new RegExp(`\\b(${term})\\b(?![^<]*>)`, 'gi');
+            text = text.replace(regex, '<strong>$1</strong>');
+          });
+          return text;
+        }
+
+        formatCitations(text) {
+          // Format IEEE style citations
+          text = text.replace(/\[(\d+)\]/g, '<sup>[$1]</sup>');
+          
+          // Format author citations
+          text = text.replace(/\(([A-Z][a-z]+\s+et\s+al\.,?\s+\d{4})\)/g, '<span class="citation">($1)</span>');
+          
+          return text;
+        }
+      }
+
+      const formatter = new TextFormatter();
+
+      function formatText() {
+        formatter.formatText();
+      }
+
+      function formatHeaders() {
+        const input = document.getElementById('inputText').value;
+        if (!input.trim()) return;
+        
+        const formatted = formatter.formatHeaders(input);
+        document.getElementById('formattedOutput').innerHTML = formatted;
+      }
+
+      function formatLists() {
+        const input = document.getElementById('inputText').value;
+        if (!input.trim()) return;
+        
+        const formatted = formatter.formatLists(input);
+        document.getElementById('formattedOutput').innerHTML = formatted;
+      }
+
+      function highlightTerms() {
+        const input = document.getElementById('inputText').value;
+        if (!input.trim()) return;
+        
+        const formatted = formatter.highlightKeyTerms(input);
+        document.getElementById('formattedOutput').innerHTML = formatted;
+      }
+
+      function formatCitations() {
+        const input = document.getElementById('inputText').value;
+        if (!input.trim()) return;
+        
+        const formatted = formatter.formatCitations(input);
+        document.getElementById('formattedOutput').innerHTML = formatted;
+      }
+
+      function clearOutput() {
+        document.getElementById('formattedOutput').innerHTML = '';
+        document.getElementById('inputText').value = '';
+      }
+
+      // Auto-format on paste
+      document.getElementById('inputText').addEventListener('paste', function() {
+        setTimeout(() => {
+          formatter.formatText();
+        }, 100);
+      });
+    </script>
+  </body>
+</html>
